@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from mailroom!")
+from mailroom.subscribers import count_by_group, count_total, read_subscribers

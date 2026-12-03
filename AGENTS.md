@@ -15,6 +15,7 @@ It reads the subscribers, checks an issue, and sends it to a practice mail serve
 - Never read today's date inside the logic. Pass the run date in. Only the command line may read today's date.
 - When something breaks, show me the full error before changing anything.
 - Count text length the way Python's `len()` counts (code points). An emoji with a skin tone, like 👍🏽, counts as 2.
+- One module per job in `src/mailroom`: `subscribers.py` (subscribers and dates), `issue.py` (the issue), `checks.py` (the checks), `commands.py` (the commands). Only the commands module prints.
 
 ## How I learn
 
