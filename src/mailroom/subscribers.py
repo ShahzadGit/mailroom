@@ -2,33 +2,73 @@
 
 import csv
 from dataclasses import dataclass
+from datetime import date
+from typing import Literal
+
+from pydantic import BaseModel, EmailStr, Field, ValidationError, field_validator
+
+COLUMNS = ["first_name", "last_name", "email", "group", "joined_on", "consent"]
+
+
+class Subscriber(BaseModel):
+    first_name: str
+    last_name: str
+    email: EmailStr
+    group: Literal["fa", "fsc", "ics"]
+    joined_on: date
+    consent: str = Field(min_length=1)
+
+    @field_validator("email")
+    def email_is_at_example_com(cls, email):
+        if not email.endswith("@example.com"):
+            raise ValueError("email is not at @example.com")
+        return email
 
 
 @dataclass
-class Subscriber:
+class Problem:
+    row: int
     first_name: str
-    last_name: str
-    email: str
-    group: str
-    joined_on: str
-    consent: str
+    field: str
+    message: str
 
 
-def read_subscribers(path):
-    subscribers = []
-    with open(path, newline="", encoding="utf-8") as file:
-        for row in csv.DictReader(file):
-            subscribers.append(
-                Subscriber(
-                    first_name=row["first_name"],
-                    last_name=row["last_name"],
-                    email=row["email"],
-                    group=row["group"],
-                    joined_on=row["joined_on"],
-                    consent=row["consent"],
-                )
+class BadFileError(Exception):
+    pass
+
+
+def read_subscribers(path, run_date):
+    run_date = date.fromisoformat(run_date)
+    try:
+        file = open(path, newline="", encoding="utf-8")
+    except FileNotFoundError:
+        raise BadFileError(f"There is no file at {path}.")
+    with file:
+        reader = csv.DictReader(file)
+        if reader.fieldnames != COLUMNS:
+            raise BadFileError(
+                f"{path} has the wrong columns: it needs {', '.join(COLUMNS)}."
             )
-    return subscribers
+        subscribers = []
+        problems = []
+        row_number = 1
+        for row in reader:
+            row_number += 1
+            first_name = row["first_name"]
+            try:
+                subscriber = Subscriber.model_validate(row)
+            except ValidationError as error:
+                for detail in error.errors():
+                    field = str(detail["loc"][0])
+                    problems.append(Problem(row_number, first_name, field, detail["msg"]))
+                continue
+            if subscriber.joined_on > run_date:
+                problems.append(
+                    Problem(row_number, first_name, "joined_on", "joined after the run date")
+                )
+                continue
+            subscribers.append(subscriber)
+    return subscribers, problems
 
 
 def count_total(subscribers):
