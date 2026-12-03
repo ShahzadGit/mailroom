@@ -7,7 +7,7 @@ from mailroom.subscribers import count_by_group, count_total, read_subscribers
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] != "subscribers":
-        print("Usage: uv run mailroom.py subscribers")
+        print("Usage: uv run mailroom subscribers")
         return
 
     subscribers = read_subscribers("data/subscribers.csv")
