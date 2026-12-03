@@ -107,3 +107,24 @@ def test_personalize_puts_the_first_name_in_and_leaves_the_unsubscribe_url():
     assert "Hi Ayesha," in text
     assert "{{first_name}}" not in text
     assert "{{unsubscribe_url}}" in text
+
+
+def import_names(path):
+    accepted, rejected = mailroom.import_subscribers(path)
+    accepted_names = []
+    for subscriber in accepted:
+        accepted_names.append(subscriber.first_name)
+    rejected_names = []
+    for first_name, reason in rejected:
+        rejected_names.append(first_name)
+    return accepted_names, rejected_names
+
+
+def test_import_accepts_maria_sara_tom_and_ines():
+    accepted_names, rejected_names = import_names("data/new-signups.csv")
+    assert accepted_names == ["Maria", "Sara", "Tom", "Ines"]
+
+
+def test_import_rejects_omar_lena_kofi_and_hana():
+    accepted_names, rejected_names = import_names("data/new-signups.csv")
+    assert rejected_names == ["Omar", "Lena", "Kofi", "Hana"]
