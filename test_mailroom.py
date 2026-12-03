@@ -109,8 +109,8 @@ def test_personalize_puts_the_first_name_in_and_leaves_the_unsubscribe_url():
     assert "{{unsubscribe_url}}" in text
 
 
-def import_names(path):
-    accepted, rejected = mailroom.import_subscribers(path)
+def import_names(path, run_date):
+    accepted, rejected = mailroom.import_subscribers(path, run_date)
     accepted_names = []
     for subscriber in accepted:
         accepted_names.append(subscriber.first_name)
@@ -120,11 +120,11 @@ def import_names(path):
     return accepted_names, rejected_names
 
 
-def test_import_accepts_maria_sara_tom_and_ines():
-    accepted_names, rejected_names = import_names("data/new-signups.csv")
-    assert accepted_names == ["Maria", "Sara", "Tom", "Ines"]
+def test_import_accepts_maria_and_ines():
+    accepted_names, rejected_names = import_names("data/new-signups.csv", "2026-11-20")
+    assert accepted_names == ["Maria", "Ines"]
 
 
-def test_import_rejects_omar_lena_kofi_and_hana():
-    accepted_names, rejected_names = import_names("data/new-signups.csv")
-    assert rejected_names == ["Omar", "Lena", "Kofi", "Hana"]
+def test_import_rejects_omar_lena_kofi_hana_sara_and_tom():
+    accepted_names, rejected_names = import_names("data/new-signups.csv", "2026-11-20")
+    assert rejected_names == ["Omar", "Lena", "Kofi", "Hana", "Sara", "Tom"]
