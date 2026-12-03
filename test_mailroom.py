@@ -1,3 +1,6 @@
+import json
+import os
+
 import mailroom
 
 
@@ -135,3 +138,28 @@ def test_new_signups_give_2_good_subscribers_and_6_problems():
     subscribers, problems = mailroom.read_subscribers("data/new-signups.csv", "2026-11-20")
     assert len(subscribers) == 2
     assert len(problems) == 6
+
+
+def write_valid_plan(tmp_path):
+    plan_path = tmp_path / "plan.json"
+    mailroom.write_plan(mailroom.Issue(VALID_ISSUE), load_subscribers(), "2026-12-07", plan_path)
+    with open(plan_path, encoding="utf-8") as file:
+        return json.load(file)
+
+
+def test_send_plan_has_24_entries(tmp_path):
+    plan = write_valid_plan(tmp_path)
+    assert len(plan["entries"]) == 24
+
+
+def test_send_plan_first_entry_is_to_ayesha_and_says_hi_ayesha(tmp_path):
+    plan = write_valid_plan(tmp_path)
+    assert plan["entries"][0]["to"] == "ayesha.khan@example.com"
+    assert "Hi Ayesha" in plan["entries"][0]["text"]
+
+
+def test_an_issue_that_fails_the_check_writes_no_plan(tmp_path):
+    plan_path = tmp_path / "plan.json"
+    issue = mailroom.Issue(VALID_ISSUE.replace("Hi {{first_name}},", "Hi there,"))
+    mailroom.write_plan(issue, load_subscribers(), "2026-12-07", plan_path)
+    assert not os.path.exists(plan_path)
