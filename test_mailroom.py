@@ -2,7 +2,8 @@ import mailroom
 
 
 def load_subscribers():
-    return mailroom.read_subscribers("data/subscribers.csv")
+    subscribers, problems = mailroom.read_subscribers("data/subscribers.csv", "2026-11-20")
+    return subscribers
 
 
 def test_counts_all_subscribers():
@@ -110,13 +111,13 @@ def test_personalize_puts_the_first_name_in_and_leaves_the_unsubscribe_url():
 
 
 def import_names(path, run_date):
-    accepted, rejected = mailroom.import_subscribers(path, run_date)
+    accepted, problems = mailroom.read_subscribers(path, run_date)
     accepted_names = []
     for subscriber in accepted:
         accepted_names.append(subscriber.first_name)
     rejected_names = []
-    for first_name, reason in rejected:
-        rejected_names.append(first_name)
+    for problem in problems:
+        rejected_names.append(problem.first_name)
     return accepted_names, rejected_names
 
 
@@ -128,3 +129,9 @@ def test_import_accepts_maria_and_ines():
 def test_import_rejects_omar_lena_kofi_hana_sara_and_tom():
     accepted_names, rejected_names = import_names("data/new-signups.csv", "2026-11-20")
     assert rejected_names == ["Omar", "Lena", "Kofi", "Hana", "Sara", "Tom"]
+
+
+def test_new_signups_give_2_good_subscribers_and_6_problems():
+    subscribers, problems = mailroom.read_subscribers("data/new-signups.csv", "2026-11-20")
+    assert len(subscribers) == 2
+    assert len(problems) == 6

@@ -18,6 +18,7 @@ It reads the subscribers, checks an issue, and sends it to a practice mail serve
 - One module per job in `src/mailroom`: `subscribers.py` (subscribers and dates), `issue.py` (the issue), `checks.py` (the checks), `commands.py` (the commands). Only the commands module prints.
 - Pass `Subscriber` and `Issue` objects around, never raw rows or raw text.
 - Data from outside goes through the model before any code uses it.
+- Report every problem with its row. No traceback for a user's mistake.
 
 ## How I learn
 
